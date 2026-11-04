@@ -2,14 +2,15 @@ package org.slotify;
 
 public class MainGuiado {
 
-  private static final int TOTAL_PASOS = 13;
+  private static final int TOTAL_PASOS = 14;
   private static final Catalogo catalogo = new Catalogo(50);
   private static final ListaPedidos pedidos = new ListaPedidos();
+  private static final ArbolCatalogo arbol = new ArbolCatalogo();
 
   public static void main(String[] args) {
     Utils.titulo("SLOTIFY · Recorrido guiado");
     System.out.println("Te acompañaremos paso a paso: crearás tu almacén, lo llenaremos de productos");
-    System.out.println("probarás la actualización, las búsquedas, el ordenamiento, la eliminación y los pedidos.");
+    System.out.println("probarás la actualización, las búsquedas, el ordenamiento, la eliminación, los pedidos y los árboles.");
     Utils.pausa();
 
     pasoCrearAlmacen();
@@ -24,6 +25,7 @@ public class MainGuiado {
     pasoRetirarProducto();
     pasoEliminarProducto();
     pasoPedidos();
+    pasoArboles();
     pasoResumenFinal();
 
     Utils.exito("¡Recorrido completado! Gracias por usar Slotify.");
@@ -471,8 +473,160 @@ public class MainGuiado {
     Utils.exito("Pedido eliminado: " + eliminado);
   }
 
+  private static void pasoArboles() {
+    encabezado(13, "ÁRBOLES (GENERAL Y BINARIO)");
+    System.out.println("Un árbol es una estructura NO lineal y jerárquica: un nodo raíz único, cada nodo");
+    System.out.println("tiene un solo padre, no hay ciclos y entre dos nodos existe un único camino.");
+    System.out.println();
+
+    arbolGeneralAlmacen();
+    Utils.pausa();
+    arbolBinarioDegenerado();
+    Utils.pausa();
+    arbolBinarioBalanceado();
+    Utils.pausa();
+    recorridosArbol();
+    Utils.pausa();
+    tiposDeArbol();
+    Utils.pausa();
+    operacionesArbol();
+    Utils.pausa();
+  }
+
+  // ÁRBOL GENERAL: la jerarquía del almacén, cada nodo con cualquier cantidad de hijos.
+  private static void arbolGeneralAlmacen() {
+    Utils.titulo("ÁRBOL GENERAL · JERARQUÍA DEL ALMACÉN");
+    System.out.println("Almacén → Pasillo → Slot. Cada pasillo tiene un número distinto de hijos,");
+    System.out.println("así que es un árbol general (sin límite de hijos). Se dibuja en preorden:");
+    System.out.println();
+    ArbolAlmacen jerarquia = new ArbolAlmacen();
+    jerarquia.construir();
+    jerarquia.mostrar();
+    System.out.println();
+    Utils.info("Nodos: " + jerarquia.contarNodos() + "  ·  Hojas (slots, contadas en postorden): "
+        + jerarquia.contarHojas() + "  ·  Altura: " + jerarquia.altura() + "  ·  Grado: " + jerarquia.grado());
+  }
+
+  // ABB DEGENERADO: insertar SKUs ya ordenados lo convierte en una lista enlazada.
+  private static void arbolBinarioDegenerado() {
+    Utils.titulo("ÁRBOL BINARIO DE BÚSQUEDA · EL PROBLEMA");
+    System.out.println("Ahora indexamos el catálogo por SKU en un ABB: cada nodo tiene un puntero al hijo");
+    System.out.println("izquierdo (SKU menor) y otro al derecho (SKU mayor). Si insertamos los productos");
+    System.out.println("en el orden del catálogo (SKU ya ordenados), pasa esto:");
+    System.out.println();
+    catalogo.ordenarProductosPorSKU();
+    arbol.cargarDesde(catalogo);
+    arbol.mostrar();
+    System.out.println();
+    arbol.mostrarResumen();
+    System.out.println();
+    Utils.error("Árbol NO balanceado: altura " + arbol.altura() + " con " + arbol.getNumeroNodos()
+        + " nodos. Es una lista enlazada y buscar el último cuesta " + arbol.getNumeroNodos() + " comparaciones.");
+  }
+
+  // ABB BALANCEADO: insertando las medianas primero, la altura baja a log2(n).
+  private static void arbolBinarioBalanceado() {
+    Utils.titulo("ÁRBOL BINARIO DE BÚSQUEDA · BALANCEADO");
+    System.out.println("Si insertamos primero la mediana y luego cada mitad, el árbol queda equilibrado:");
+    System.out.println("(I = hijo izquierdo, D = hijo derecho)");
+    System.out.println();
+    arbol.cargarBalanceado(catalogo);
+    arbol.mostrar();
+    System.out.println();
+    arbol.mostrarResumen();
+    System.out.println();
+    Utils.exito("Altura " + arbol.altura() + " con " + arbol.getNumeroNodos()
+        + " nodos: buscar cuesta como mucho " + arbol.altura() + " comparaciones (O(log n)).");
+  }
+
+  private static void recorridosArbol() {
+    Utils.titulo("RECORRIDOS DEL ÁRBOL BINARIO");
+    System.out.println("  Preorden  (raíz → izq → der): " + arbol.preorden());
+    System.out.println("  Inorden   (izq → raíz → der): " + arbol.inorden());
+    System.out.println("  Postorden (izq → der → raíz): " + arbol.postorden());
+    System.out.println();
+    Utils.info("El inorden de un ABB sale ordenado por SKU sin aplicar ningún sort:");
+    arbol.mostrarInordenDetallado();
+  }
+
+  // TIPOS DE ÁRBOL: mismos ejemplos de clase para ver cuándo es lleno, completo o balanceado.
+  private static void tiposDeArbol() {
+    Utils.titulo("TIPOS DE ÁRBOL BINARIO");
+    String[][] ejemplos = {
+        { "Lleno y completo (0 o 2 hijos, todos los niveles llenos)", "050", "030", "070", "020", "040", "060", "080" },
+        { "Completo pero NO lleno (último nivel de izquierda a derecha)", "040", "020", "060", "010", "030", "050" },
+        { "Ni lleno ni completo, pero balanceado (AVL: diferencia ≤ 1)", "020", "010", "030", "040" },
+        { "NO balanceado (degenerado en lista)", "010", "020", "030", "040" } };
+
+    for (String[] ejemplo : ejemplos) {
+      ArbolCatalogo ejemploArbol = new ArbolCatalogo();
+      for (int i = 1; i < ejemplo.length; i++) {
+        ejemploArbol.insertar(new Producto("", "SKU-" + ejemplo[i], "", 0.0, 0.0, 0, "A", "Manual"));
+      }
+      System.out.println();
+      System.out.println("▸ " + ejemplo[0]);
+      ejemploArbol.mostrar();
+      System.out.println("  Lleno: " + (ejemploArbol.esLleno() ? "sí" : "no")
+          + "  ·  Completo: " + (ejemploArbol.esCompleto() ? "sí" : "no")
+          + "  ·  Balanceado: " + (ejemploArbol.esBalanceado() ? "sí" : "no")
+          + "  ·  Altura: " + ejemploArbol.altura());
+    }
+    System.out.println();
+    Utils.info("AVL y Red-Black se rebalancean solos (rotaciones / colores). Quedan para el índice AVL del proyecto final.");
+  }
+
+  private static void operacionesArbol() {
+    Utils.titulo("OPERACIONES EN EL ABB");
+
+    if (Utils.confirmar("¿Quieres insertar un producto nuevo en el árbol?")) {
+      Producto producto = Utils.crearNuevoProducto();
+      while (arbol.buscar(producto.getSKU()).getProducto() != null) {
+        Utils.error("Ya existe un nodo con el SKU " + producto.getSKU() + ".");
+        producto.setSKU(Utils.leerTexto("Introduce otro SKU: ").toUpperCase());
+      }
+      arbol.insertar(producto);
+      Utils.exito("Insertado siguiendo el camino " + arbol.camino(producto.getSKU())
+          + " (nivel " + arbol.nivel(producto.getSKU()) + ").");
+      System.out.println();
+      arbol.mostrar();
+    }
+
+    System.out.println();
+    do {
+      String sku = Utils.leerTexto("SKU a buscar en el árbol (ej: SKU-009): ");
+      ResultadoBusqueda resultado = arbol.buscar(sku);
+      Utils.info("Camino recorrido: " + arbol.camino(sku));
+      if (resultado.getProducto() == null) {
+        Utils.error("No encontrado tras " + resultado.getComparaciones() + " comparación(es).");
+      } else {
+        Utils.exito("Encontrado en " + resultado.getComparaciones() + " comparación(es) de "
+            + arbol.getNumeroNodos() + " nodos.");
+        System.out.println();
+        arbol.describirNodo(sku);
+      }
+    } while (Utils.confirmar("¿Quieres buscar otro?"));
+
+    System.out.println();
+    if (Utils.confirmar("¿Quieres eliminar un nodo del árbol?")) {
+      Utils.info("Hoja: se quita · Un hijo: el hijo sube · Dos hijos: lo reemplaza su sucesor (menor del subárbol derecho).");
+      Producto eliminado = null;
+      while (eliminado == null) {
+        String sku = Utils.leerTexto("SKU a eliminar: ");
+        eliminado = arbol.eliminar(sku);
+        if (eliminado == null) {
+          Utils.error("No existe ese SKU en el árbol. Inténtalo de nuevo.");
+        }
+      }
+      Utils.exito(eliminado.getSKU() + " eliminado del árbol (el catálogo no cambia).");
+      System.out.println();
+      arbol.mostrar();
+      System.out.println();
+      arbol.mostrarResumen();
+    }
+  }
+
   private static void pasoResumenFinal() {
-    encabezado(13, "ESTADO FINAL");
+    encabezado(14, "ESTADO FINAL");
     System.out.println("Así terminan tu catálogo, tu almacén y tus pedidos:");
     System.out.println();
     catalogo.mostrarTabla();

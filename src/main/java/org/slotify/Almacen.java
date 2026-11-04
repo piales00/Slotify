@@ -308,6 +308,10 @@ public class Almacen {
     return INSTANCIA.almacen[fila][columna].getPasillo();
   }
 
+  public static Celda getCelda(int fila, int columna) {
+    return posicionValida(fila, columna) ? INSTANCIA.almacen[fila][columna] : null;
+  }
+
   public int getFilas() {
     return filas;
   }
