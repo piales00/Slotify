@@ -47,7 +47,10 @@ public class Catalogo {
   }
 
   public Producto eliminarProducto(String nombreProducto) {
-    Producto producto = buscarProducto(nombreProducto);
+    return quitarProducto(buscarProducto(nombreProducto));
+  }
+
+  private Producto quitarProducto(Producto producto) {
     if (producto == null) {
       return null;
     }

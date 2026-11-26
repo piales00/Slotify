@@ -5,6 +5,16 @@ public class MainFachada {
   private static final Slotify sistema = new Slotify();
 
   public static void main(String[] args) {
+    try {
+      iniciar();
+    } catch (Utils.FinEntrada e) {
+      Utils.info("Fin de entrada. Cerrando Slotify.");
+    } finally {
+      sistema.cerrar();
+    }
+  }
+
+  private static void iniciar() {
     Utils.titulo("SLOTIFY · Menú (patrón Fachada)");
     System.out.println("Todo lo que verás pasa por una sola clase: Slotify.");
     System.out.println("El main sólo pregunta y muestra; la fachada coordina catálogo, almacén y pedidos.");
@@ -12,19 +22,18 @@ public class MainFachada {
 
     prepararSistema();
 
-    int opcion;
-    do {
+    boolean salir = false;
+    while (!salir) {
       mostrarMenu();
-      opcion = Utils.leerEntero("Elige una opción: ", 0, 20);
-      System.out.println();
-      ejecutar(opcion);
-      if (opcion != 0) {
-        Utils.pausa();
+      int opcion = Utils.leerEntero("Elige una opción: ", 0, 5);
+      if (opcion == 0) {
+        salir = Utils.confirmar("¿Seguro que quieres salir?");
+      } else {
+        submenu(opcion);
       }
-    } while (opcion != 0);
+    }
 
     Utils.exito("¡Hasta luego! Gracias por usar Slotify.");
-    sistema.cerrar();
   }
 
   private static void prepararSistema() {
@@ -50,39 +59,51 @@ public class MainFachada {
   }
 
   private static void mostrarMenu() {
-    System.out.println();
-    Utils.titulo("MENÚ PRINCIPAL");
-    System.out.println(" ALMACÉN");
-    System.out.println("   1) Ver almacén");
-    System.out.println("   2) Ver productos por pasillo");
-    System.out.println("   3) Buscar ubicación de un producto");
-    System.out.println("   4) Colocar un producto del catálogo");
-    System.out.println("   5) Retirar un producto de su ubicación");
-    System.out.println(" DESHACER (pila estática · " + sistema.cambiosEnHistorial() + "/"
-        + sistema.capacidadHistorial() + ")");
-    System.out.println("   6) Deshacer último cambio");
-    System.out.println("   7) Ver pila de cambios");
-    System.out.println(" CATÁLOGO (arreglo)");
-    System.out.println("   8) Ver catálogo");
-    System.out.println("   9) Agregar y colocar un producto nuevo");
-    System.out.println("  10) Actualizar un producto");
-    System.out.println("  11) Ordenar el catálogo");
-    System.out.println("  12) Buscar un producto por nombre");
-    System.out.println("  13) Eliminar un producto del catálogo");
-    System.out.println(" PEDIDOS (lista enlazada)");
-    System.out.println("  14) Ver pedidos");
-    System.out.println("  15) Registrar un pedido");
-    System.out.println("  16) Eliminar un pedido");
-    System.out.println("  17) Recorrer la lista");
-    System.out.println("  18) Buscar un pedido");
-    System.out.println("  19) Ordenar los pedidos");
-    System.out.println(" RUTA DE PICKING (lista circular)");
-    System.out.println("  20) Armar y recorrer la ruta");
-    System.out.println();
-    System.out.println("   0) Salir");
+    Utils.mostrarMenu("MENÚ PRINCIPAL", new String[] {
+        "Almacén", "Catálogo", "Pedidos (lista y cola con prioridad)",
+        "Ruta de picking", "Árbol binario (ABB)" }, "Salir");
+  }
+
+  private static void submenu(int seccion) {
+    String[] titulos = { "ALMACÉN", "CATÁLOGO", "PEDIDOS (LISTA Y COLA CON PRIORIDAD)",
+        "RUTA DE PICKING", "ÁRBOL BINARIO (ABB)" };
+    String[][] opciones = {
+        { "Ver almacén", "Ver productos por pasillo", "Buscar ubicación de un producto",
+            "Colocar un producto del catálogo", "Retirar un producto de su ubicación",
+            "Deshacer último cambio", "Ver pila de cambios" },
+        { "Ver catálogo", "Agregar y colocar un producto nuevo", "Actualizar un producto",
+            "Ordenar el catálogo", "Buscar un producto por nombre", "Eliminar un producto del catálogo" },
+        { "Ver pedidos", "Registrar un pedido", "Eliminar un pedido", "Recorrer la lista",
+            "Buscar un pedido", "Ordenar los pedidos", "Atender siguiente pedido (cola con prioridad)" },
+        { "Armar y recorrer la ruta" },
+        { "Ver árbol y resumen", "Ver preorden, inorden y postorden", "Buscar SKU mostrando el camino",
+            "Ver árbol degenerado vs balanceado", "Describir un nodo" }
+    };
+    // Cada posición conserva una acción existente de la fachada.
+    int[][] acciones = { { 1, 2, 3, 4, 5, 6, 7 }, { 8, 9, 10, 11, 12, 13 },
+        { 14, 15, 16, 17, 18, 19, 26 }, { 20 }, { 21, 22, 23, 24, 25 } };
+    int indice = seccion - 1;
+    while (true) {
+      Utils.mostrarMenu(titulos[indice], opciones[indice], "Volver al menú principal");
+      int opcion = Utils.leerEntero("Elige una opción: ", 0, opciones[indice].length);
+      if (opcion == 0) {
+        return;
+      }
+      ejecutar(acciones[indice][opcion - 1]);
+      Utils.pausa();
+    }
   }
 
   private static void ejecutar(int opcion) {
+    if (sistema.totalProductos() == 0
+        && (opcion == 3 || opcion == 4 || (opcion >= 10 && opcion <= 13) || opcion == 15)) {
+      Utils.info("El catálogo está vacío.");
+      return;
+    }
+    if (sistema.sinPedidos() && opcion >= 16 && opcion <= 19) {
+      Utils.info("No hay pedidos.");
+      return;
+    }
     switch (opcion) {
       case 1 -> verAlmacen();
       case 2 -> verProductosPorPasillo();
@@ -104,6 +125,12 @@ public class MainFachada {
       case 18 -> buscarPedido();
       case 19 -> ordenarPedidos();
       case 20 -> rutaPicking();
+      case 21 -> verArbol();
+      case 22 -> recorridosArbol();
+      case 23 -> buscarEnArbol();
+      case 24 -> compararArboles();
+      case 25 -> sistema.describirNodoCatalogo(Utils.leerTexto("SKU del nodo: ").toUpperCase(java.util.Locale.ROOT));
+      case 26 -> atenderPedido();
       default -> {
       }
     }
@@ -121,7 +148,7 @@ public class MainFachada {
 
   private static void buscarUbicacion() {
     Utils.titulo("BUSCAR UBICACIÓN EN EL ALMACÉN");
-    String sku = Utils.leerTexto("SKU (ej: SKU-003): ");
+    String sku = Utils.leerTexto("SKU (ej: SKU-003): ").toUpperCase(java.util.Locale.ROOT);
     String ubicacion = sistema.describirUbicacionDe(sku);
     if (ubicacion == null) {
       Utils.error("El producto " + sku.toUpperCase() + " no está en el almacén.");
@@ -137,7 +164,7 @@ public class MainFachada {
       return;
     }
 
-    String sku = Utils.leerTexto("SKU del producto a colocar (ej: SKU-001): ");
+    String sku = Utils.leerTexto("SKU del producto a colocar (ej: SKU-001): ").toUpperCase(java.util.Locale.ROOT);
     Producto producto = sistema.buscarPorSKU(sku);
     if (producto == null) {
       Utils.error("No existe ningún producto con el SKU " + sku.toUpperCase() + ".");
@@ -145,7 +172,7 @@ public class MainFachada {
     }
     if (sistema.ubicacionDe(producto.getSKU()) != null) {
       Utils.error(producto.getNombre() + " ya está en " + sistema.describirUbicacionDe(producto.getSKU())
-          + ". Retíralo primero (opción 5).");
+          + ". Retíralo primero (Almacén → 5).");
       return;
     }
 
@@ -156,18 +183,12 @@ public class MainFachada {
     System.out.println();
     System.out.println("Elige dónde colocarlo. Solo se puede en una estantería libre [ ].");
     sistema.mostrarAlmacen();
-    boolean colocado = false;
-    while (!colocado) {
-      int fila = Utils.leerEntero("Fila: ", 0, sistema.getFilas() - 1);
-      int columna = Utils.leerEntero("Columna: ", 0, sistema.getColumnas() - 1);
-      colocado = sistema.colocarProducto(producto, fila, columna);
-      if (colocado) {
-        Utils.exito(producto.getNombre() + " colocado en " + sistema.describirUbicacionDe(producto.getSKU()) + ".");
-        mostrarCambioApilado();
-      } else {
-        Utils.info("Inténtalo de nuevo.");
-      }
+    int[] celda = leerCelda();
+    if (celda == null || !sistema.colocarProducto(producto, celda[0], celda[1])) {
+      return;
     }
+    Utils.exito(producto.getNombre() + " colocado en " + sistema.describirUbicacionDe(producto.getSKU()) + ".");
+    mostrarCambioApilado();
     System.out.println();
     sistema.mostrarAlmacen();
   }
@@ -181,19 +202,32 @@ public class MainFachada {
 
     System.out.println("Elige la fila y columna de una estantería ocupada para retirar su producto.");
     sistema.mostrarAlmacen();
-    Producto retirado = null;
-    while (retirado == null) {
-      int fila = Utils.leerEntero("Fila: ", 0, sistema.getFilas() - 1);
-      int columna = Utils.leerEntero("Columna: ", 0, sistema.getColumnas() - 1);
-      retirado = sistema.retirarDeUbicacion(fila, columna);
-      if (retirado == null) {
-        Utils.info("Inténtalo de nuevo.");
-      }
+    int[] celda = leerCelda();
+    if (celda == null) {
+      return;
+    }
+    Producto retirado = sistema.retirarDeUbicacion(celda[0], celda[1]);
+    if (retirado == null) {
+      return;
     }
     Utils.exito(retirado.getNombre() + " retirado. Sigue en el catálogo, pero ya no ocupa lugar.");
     mostrarCambioApilado();
     System.out.println();
     sistema.mostrarAlmacen();
+  }
+
+  private static int[] leerCelda() {
+    int fila = Utils.leerEntero("Fila: ", Integer.MIN_VALUE, Integer.MAX_VALUE);
+    if (fila < 0 || fila >= sistema.getFilas()) {
+      Utils.error("Fila fuera del almacén: debe estar entre 0 y " + (sistema.getFilas() - 1) + ".");
+      return null;
+    }
+    int columna = Utils.leerEntero("Columna: ", Integer.MIN_VALUE, Integer.MAX_VALUE);
+    if (columna < 0 || columna >= sistema.getColumnas()) {
+      Utils.error("Columna fuera del almacén: debe estar entre 0 y " + (sistema.getColumnas() - 1) + ".");
+      return null;
+    }
+    return new int[] { fila, columna };
   }
 
   private static void mostrarCambioApilado() {
@@ -210,7 +244,7 @@ public class MainFachada {
     System.out.println();
 
     if (!sistema.hayCambios()) {
-      Utils.info("No hay cambios que deshacer. Coloca o retira un producto primero (opciones 4, 5 o 9).");
+      Utils.info("No hay cambios que deshacer. Coloca o retira un producto primero desde Almacén o Catálogo.");
       return;
     }
 
@@ -244,7 +278,7 @@ public class MainFachada {
       if (!sistema.existeSKU(producto.getSKU())) {
         return;
       }
-      producto.setSKU(Utils.leerTexto("Introduce otro SKU: ").toUpperCase());
+      producto.setSKU(Utils.leerSKU("Introduce otro SKU: "));
     }
     Utils.exito(producto.getNombre() + " agregado al catálogo.");
 
@@ -261,13 +295,11 @@ public class MainFachada {
     sistema.mostrarCatalogo();
     System.out.println();
 
-    Producto original = null;
-    while (original == null) {
-      String sku = Utils.leerTexto("SKU del producto a actualizar (ej: SKU-001): ");
-      original = sistema.buscarPorSKU(sku);
-      if (original == null) {
-        Utils.error("No existe ningún producto con el SKU " + sku.toUpperCase() + ". Inténtalo de nuevo.");
-      }
+    String sku = Utils.leerSKU("SKU del producto a actualizar (ej: SKU-001): ");
+    Producto original = sistema.buscarPorSKU(sku);
+    if (original == null) {
+      Utils.error("No existe ningún producto con el SKU " + sku + ".");
+      return;
     }
 
     System.out.println("Introduce los nuevos datos de " + original.getNombre() + ":");
@@ -275,7 +307,7 @@ public class MainFachada {
 
     Slotify.CambioProducto cambio = sistema.actualizarProducto(original, nuevo);
     while (!cambio.actualizado()) {
-      nuevo.setSKU(Utils.leerTexto("Introduce otro SKU: ").toUpperCase());
+      nuevo.setSKU(Utils.leerSKU("Introduce otro SKU: "));
       cambio = sistema.actualizarProducto(original, nuevo);
     }
     if (cambio.seSincronizoAlmacen()) {
@@ -314,7 +346,7 @@ public class MainFachada {
       Utils.info("Si el catálogo no está ordenado por nombre, se ordena primero.");
     }
 
-    String nombre = Utils.leerTexto("¿Qué producto quieres buscar? (nombre exacto): ");
+    String nombre = Utils.leerTexto("¿Qué producto quieres buscar? (nombre exacto): ", 25);
     ResultadoBusqueda resultado = sistema.buscarProducto(nombre, binaria);
 
     if (resultado.getProducto() == null) {
@@ -330,7 +362,7 @@ public class MainFachada {
     sistema.mostrarCatalogo();
     System.out.println();
 
-    Slotify.BajaProducto baja = sistema.eliminarProducto(Utils.leerTexto("Nombre del producto a eliminar: "));
+    Slotify.BajaProducto baja = sistema.eliminarProducto(Utils.leerTexto("Nombre del producto a eliminar: ", 25));
     if (!baja.seEncontro()) {
       Utils.error("No existe ningún producto con ese nombre.");
       return;
@@ -343,28 +375,27 @@ public class MainFachada {
 
   private static void registrarPedido() {
     Utils.titulo("REGISTRAR UN PEDIDO");
-    System.out.println("  1) Al inicio  (será la nueva cabeza de la lista)");
-    System.out.println("  2) Al final   (se recorre hasta el último nodo y se engancha ahí)");
-    boolean alInicio = Utils.leerEntero("¿Dónde lo insertas? ", 1, 2) == 1;
+    Utils.info("Los urgentes se atienden primero; cada prioridad conserva su orden de llegada.");
 
-    Pedido pedido = null;
-    while (pedido == null) {
-      String codigo = Utils.leerTexto("Código del pedido (ej: PED-010): ").toUpperCase();
-      String cliente = Utils.leerTexto("Cliente: ");
-      String sku = Utils.leerTexto("SKU del producto pedido (ej: SKU-001): ");
-      int cantidad = Utils.leerEntero("Cantidad: ", 1, Integer.MAX_VALUE);
-
-      pedido = sistema.registrarPedido(codigo, cliente, sku, cantidad, alInicio);
-      if (pedido == null) {
-        Utils.info("Inténtalo de nuevo.");
-      }
+    String codigo = Utils.leerTexto("Código del pedido (ej: PED-010): ", 10).toUpperCase(java.util.Locale.ROOT);
+    if (sistema.existeCodigoPedido(codigo)) {
+      Utils.error("Ya existe un pedido con el código " + codigo + ".");
+      return;
+    }
+    String cliente = Utils.leerTexto("Cliente: ", 25);
+    String sku = Utils.leerSKU("SKU del producto pedido (ej: SKU-001): ");
+    if (!sistema.existeSKU(sku)) {
+      Utils.error("No existe ningún producto con el SKU " + sku + ".");
+      return;
+    }
+    int cantidad = Utils.leerEntero("Cantidad: ", 1, 10000);
+    boolean urgente = Utils.confirmar("¿Es urgente?");
+    Pedido pedido = sistema.registrarPedido(codigo, cliente, sku, cantidad, urgente);
+    if (pedido == null) {
+      return;
     }
 
-    if (alInicio) {
-      Utils.exito("Pedido " + pedido.getCodigo() + " insertado al inicio: ahora es la cabeza de la lista.");
-    } else {
-      Utils.exito("Pedido " + pedido.getCodigo() + " insertado al final: se enganchó al último nodo.");
-    }
+    Utils.exito("Pedido registrado en la cola: " + pedido);
     mostrarPedidos("Lista actual");
   }
 
@@ -377,7 +408,7 @@ public class MainFachada {
 
     mostrarPedidos("Pedidos");
     System.out.println("El nodo anterior pasará a apuntar al siguiente.");
-    String codigo = Utils.leerTexto("Código del pedido a eliminar: ");
+    String codigo = Utils.leerTexto("Código del pedido a eliminar: ", 10);
     Pedido eliminado = sistema.eliminarPedido(codigo);
     if (eliminado == null) {
       Utils.error("No existe ningún pedido con el código " + codigo.toUpperCase() + ".");
@@ -415,7 +446,7 @@ public class MainFachada {
     System.out.println("  2) Por SKU");
 
     if (Utils.leerEntero("Buscar: ", 1, 2) == 1) {
-      String codigo = Utils.leerTexto("Código del pedido a buscar (ej: PED-002): ");
+      String codigo = Utils.leerTexto("Código del pedido a buscar (ej: PED-002): ", 10);
       ResultadoBusquedaPedido resultado = sistema.buscarPedidoPorCodigo(codigo);
 
       if (resultado.getPedido() == null) {
@@ -429,7 +460,7 @@ public class MainFachada {
       return;
     }
 
-    String sku = Utils.leerTexto("SKU para buscar el primer pedido que lo pide (ej: SKU-001): ");
+    String sku = Utils.leerTexto("SKU para buscar el primer pedido que lo pide (ej: SKU-001): ").toUpperCase(java.util.Locale.ROOT);
     Pedido porSKU = sistema.buscarPedidoPorSKU(sku);
     if (porSKU == null) {
       Utils.error("Ningún pedido de la lista incluye ese SKU.");
@@ -453,9 +484,9 @@ public class MainFachada {
     int opcion = Utils.leerEntero("Elige un ordenamiento (1-" + criterios.length + "): ", 1, criterios.length);
 
     Slotify.OrdenPedidos orden = criterios[opcion - 1];
+    Utils.exito("Vista ordenada " + orden.getCriterio().toLowerCase() + " · " + orden.getAlgoritmo() + ".");
     sistema.ordenarPedidos(orden);
-    Utils.exito("Lista ordenada " + orden.getCriterio().toLowerCase() + " · " + orden.getAlgoritmo() + ".");
-    mostrarPedidos("Lista ordenada");
+    Utils.info("La cola conserva el FIFO dentro de cada prioridad.");
   }
 
   private static void mostrarPedidos(String titulo) {
@@ -492,8 +523,6 @@ public class MainFachada {
     sistema.ordenarRuta();
     mostrarRuta("Ruta en serpentina");
     Utils.info("Distancia: " + distanciaInicial + " → " + sistema.distanciaRuta() + " celda(s).");
-    Utils.pausa();
-
     System.out.println();
     Utils.titulo("RECORRIDO DE LA RUTA");
     System.out.println("Se empieza en el dock y se siguen los enlaces hasta volver a él: no hay null.");
@@ -503,15 +532,66 @@ public class MainFachada {
     System.out.println();
     System.out.println("Al recoger un pedido su parada sale de la ruta: la anterior pasa a apuntar a la siguiente.");
     while (sistema.paradasEnRuta() > 0 && Utils.confirmar("¿Quieres recoger una parada?")) {
-      String codigo = Utils.leerTexto("Código del pedido recogido (ej: PED-002): ");
+      String codigo = Utils.leerTexto("Código del pedido recogido (ej: PED-002): ", 10);
       Parada recogida = sistema.recogerParada(codigo);
       if (recogida == null) {
         Utils.error("Ese pedido no está en la ruta.");
+        return;
       } else {
         Utils.exito("Recogido: " + recogida);
         mostrarRuta("Ruta restante");
       }
     }
+  }
+
+  private static void verArbol() {
+    Utils.titulo("ÁRBOL BINARIO (ABB) DEL CATÁLOGO");
+    sistema.mostrarArbolCatalogo();
+    sistema.mostrarResumenArbol();
+  }
+
+  private static void recorridosArbol() {
+    Utils.titulo("RECORRIDOS DEL ABB");
+    Utils.info("Preorden (raíz → izq → der): " + sistema.preordenCatalogo());
+    Utils.info("Inorden (izq → raíz → der): " + sistema.inordenCatalogo());
+    Utils.info("Postorden (izq → der → raíz): " + sistema.postordenCatalogo());
+  }
+
+  private static void buscarEnArbol() {
+    String sku = Utils.leerTexto("SKU a buscar en el árbol: ").toUpperCase(java.util.Locale.ROOT);
+    ResultadoBusqueda resultado = sistema.buscarEnArbol(sku);
+    Utils.info("Camino recorrido: " + sistema.caminoEnArbol(sku));
+    if (resultado.getProducto() == null) {
+      Utils.error("No encontrado tras " + resultado.getComparaciones() + " comparación(es).");
+    } else {
+      Utils.exito("Encontrado en " + resultado.getComparaciones() + " comparación(es): " + resultado.getProducto());
+    }
+  }
+
+  private static void compararArboles() {
+    Utils.titulo("ABB DEGENERADO");
+    Utils.info("Insertar SKU ordenados produce una cadena: búsqueda O(n).");
+    sistema.ordenarCatalogo(Slotify.OrdenCatalogo.SKU);
+    sistema.cargarArbolCatalogo();
+    sistema.mostrarArbolCatalogo();
+    sistema.mostrarResumenArbol();
+    Utils.titulo("ABB BALANCEADO");
+    Utils.info("Insertar medianas primero reduce la altura: búsqueda O(log n).");
+    sistema.cargarArbolCatalogoBalanceado();
+    sistema.mostrarArbolCatalogo();
+    sistema.mostrarResumenArbol();
+    Utils.info("El índice queda balanceado; las próximas altas y bajas no hacen rotaciones AVL.");
+  }
+
+  private static void atenderPedido() {
+    Utils.titulo("ATENDER SIGUIENTE PEDIDO");
+    Pedido atendido = sistema.atenderSiguientePedido();
+    if (atendido == null) {
+      Utils.info("No hay pedidos que atender.");
+    } else {
+      Utils.exito("Pedido atendido: " + atendido);
+    }
+    mostrarPedidos("Cola restante");
   }
 
   private static void mostrarRuta(String titulo) {

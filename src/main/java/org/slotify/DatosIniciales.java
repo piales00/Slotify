@@ -22,10 +22,10 @@ public class DatosIniciales {
   }
 
   public static void cargarPedidos(ListaPedidos pedidos) {
-    pedidos.insertarAlFinal(new Pedido("PED-001", "Taller Duarte", "SKU-001", 4));
-    pedidos.insertarAlFinal(new Pedido("PED-002", "Industrias Vega", "SKU-003", 10));
-    pedidos.insertarAlFinal(new Pedido("PED-003", "Taller Duarte", "SKU-008", 2));
-    pedidos.insertarAlFinal(new Pedido("PED-004", "Montajes Lira", "SKU-010", 25));
-    pedidos.insertarAlFinal(new Pedido("PED-005", "Industrias Vega", "SKU-005", 6));
+    pedidos.insertarPorPrioridad(new Pedido("PED-001", "Taller Duarte", "SKU-001", 4, false));
+    pedidos.insertarPorPrioridad(new Pedido("PED-002", "Industrias Vega", "SKU-003", 10, true));
+    pedidos.insertarPorPrioridad(new Pedido("PED-003", "Taller Duarte", "SKU-008", 2, false));
+    pedidos.insertarPorPrioridad(new Pedido("PED-004", "Montajes Lira", "SKU-010", 25, true));
+    pedidos.insertarPorPrioridad(new Pedido("PED-005", "Industrias Vega", "SKU-005", 6, false));
   }
 }

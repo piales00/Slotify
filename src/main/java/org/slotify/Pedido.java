@@ -7,12 +7,14 @@ public class Pedido {
   private String cliente;
   private String SKU;
   private int cantidad;
+  private final boolean urgente;
 
-  public Pedido(String codigo, String cliente, String SKU, int cantidad) {
+  public Pedido(String codigo, String cliente, String SKU, int cantidad, boolean urgente) {
     this.codigo = codigo;
     this.cliente = cliente;
     this.SKU = SKU;
     this.cantidad = cantidad;
+    this.urgente = urgente;
   }
 
   // getters y setters
@@ -48,8 +50,12 @@ public class Pedido {
     this.cantidad = newCantidad;
   }
 
+  public boolean isUrgente() {
+    return urgente;
+  }
+
   @Override
   public String toString() {
-    return this.codigo + " - " + this.cliente + " pide " + this.cantidad + " x " + this.SKU;
+    return this.codigo + " - " + this.cliente + " pide " + this.cantidad + " x " + this.SKU + (urgente ? " [URGENTE]" : " [NORMAL]");
   }
 }

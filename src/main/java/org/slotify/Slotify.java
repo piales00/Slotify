@@ -11,12 +11,14 @@ public class Slotify {
   public static final int MAX_COLUMNAS = Almacen.MAX_COLUMNAS;
 
   private final Catalogo catalogo;
+  private final ArbolCatalogo arbolCatalogo;
   private final ListaPedidos pedidos;
   private final PilaCambios historial;
   private RutaPicking ruta;
 
   public Slotify() {
     this.catalogo = new Catalogo(CAPACIDAD_CATALOGO);
+    this.arbolCatalogo = new ArbolCatalogo();
     this.pedidos = new ListaPedidos();
     this.historial = new PilaCambios(CAPACIDAD_HISTORIAL);
   }
@@ -131,6 +133,8 @@ public class Slotify {
 
   public void cargarCatalogoDeEjemplo() {
     DatosIniciales.cargarProductos(catalogo);
+    // Los SKU de ejemplo vienen ordenados: cargarlos tal cual dejaría el ABB degenerado
+    cargarArbolCatalogoBalanceado();
   }
 
   public int totalProductos() {
@@ -154,7 +158,11 @@ public class Slotify {
       Utils.error("Ya existe un producto con el SKU " + producto.getSKU() + ".");
       return false;
     }
-    return catalogo.agregarProducto(producto);
+    if (!catalogo.agregarProducto(producto)) {
+      return false;
+    }
+    arbolCatalogo.insertar(producto);
+    return true;
   }
 
   public ResultadoBusqueda buscarProducto(String nombre, boolean binaria) {
@@ -285,7 +293,10 @@ public class Slotify {
     }
 
     int[] ubicacion = ubicacionDe(original.getSKU());
+    // Se reemplaza también con el mismo SKU para no dejar el dato anterior en el nodo.
+    arbolCatalogo.eliminar(original.getSKU());
     catalogo.actualizarProducto(original, nuevo);
+    arbolCatalogo.insertar(nuevo);
 
     if (ubicacion == null) {
       return new CambioProducto(true, null);
@@ -297,11 +308,15 @@ public class Slotify {
   }
 
   public BajaProducto eliminarProducto(String nombre) {
-    Producto eliminado = catalogo.eliminarProducto(nombre);
+    return completarBaja(catalogo.eliminarProducto(nombre));
+  }
+
+  private BajaProducto completarBaja(Producto eliminado) {
     if (eliminado == null) {
       return new BajaProducto(null, null);
     }
 
+    arbolCatalogo.eliminar(eliminado.getSKU());
     int[] ubicacion = ubicacionDe(eliminado.getSKU());
     if (ubicacion == null) {
       return new BajaProducto(eliminado, null);
@@ -312,6 +327,46 @@ public class Slotify {
     return new BajaProducto(eliminado, descripcion);
   }
 
+
+  public void cargarArbolCatalogo() {
+    arbolCatalogo.cargarDesde(catalogo);
+  }
+
+  public void cargarArbolCatalogoBalanceado() {
+    arbolCatalogo.cargarBalanceado(catalogo);
+  }
+
+  public ResultadoBusqueda buscarEnArbol(String sku) {
+    return arbolCatalogo.buscar(sku);
+  }
+
+  public String caminoEnArbol(String sku) {
+    return arbolCatalogo.camino(sku);
+  }
+
+  public String preordenCatalogo() {
+    return arbolCatalogo.preorden();
+  }
+
+  public String inordenCatalogo() {
+    return arbolCatalogo.inorden();
+  }
+
+  public String postordenCatalogo() {
+    return arbolCatalogo.postorden();
+  }
+
+  public void mostrarArbolCatalogo() {
+    arbolCatalogo.mostrar();
+  }
+
+  public void mostrarResumenArbol() {
+    arbolCatalogo.mostrarResumen();
+  }
+
+  public void describirNodoCatalogo(String sku) {
+    arbolCatalogo.describirNodo(sku);
+  }
 
   public void cargarPedidosDeEjemplo() {
     DatosIniciales.cargarPedidos(pedidos);
@@ -353,7 +408,7 @@ public class Slotify {
     return pedidos.obtenerPorPosicion(posicion);
   }
 
-  public Pedido registrarPedido(String codigo, String cliente, String sku, int cantidad, boolean alInicio) {
+  public Pedido registrarPedido(String codigo, String cliente, String sku, int cantidad, boolean urgente) {
     if (pedidos.existeCodigo(codigo)) {
       Utils.error("Ya existe un pedido con el código " + codigo + ".");
       return null;
@@ -365,13 +420,13 @@ public class Slotify {
       return null;
     }
 
-    Pedido pedido = new Pedido(codigo, cliente, producto.getSKU(), cantidad);
-    if (alInicio) {
-      pedidos.insertarAlInicio(pedido);
-    } else {
-      pedidos.insertarAlFinal(pedido);
-    }
+    Pedido pedido = new Pedido(codigo, cliente, producto.getSKU(), cantidad, urgente);
+    pedidos.insertarPorPrioridad(pedido);
     return pedido;
+  }
+
+  public Pedido atenderSiguientePedido() {
+    return pedidos.atenderSiguiente();
   }
 
   public Pedido eliminarPedido(String codigo) {
@@ -391,11 +446,18 @@ public class Slotify {
   }
 
   public void ordenarPedidos(OrdenPedidos orden) {
-    switch (orden) {
-      case CODIGO -> pedidos.ordenarPorCodigo();
-      case CANTIDAD -> pedidos.ordenarPorCantidad();
-      case CLIENTE -> pedidos.ordenarPorCliente();
+    // La demostración ordena otros nodos para conservar el FIFO de la cola original.
+    ListaPedidos vista = new ListaPedidos();
+    for (Pedido pedido : pedidos.aArreglo()) {
+      vista.insertarAlFinal(pedido);
     }
+    switch (orden) {
+      case CODIGO -> vista.ordenarPorCodigo();
+      case CANTIDAD -> vista.ordenarPorCantidad();
+      case CLIENTE -> vista.ordenarPorCliente();
+    }
+    vista.mostrarTabla();
+    vista.mostrarEnlaces();
   }
 
   public int armarRuta() {

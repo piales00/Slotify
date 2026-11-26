@@ -7,12 +7,12 @@ public class Utils {
   public static Producto crearNuevoProducto() {
     Producto p = new Producto();
 
-    p.setNombre(leerTexto("Nombre del producto: "));
-    p.setSKU(leerTexto("SKU: ").toUpperCase());
-    p.setFamilia(leerTexto("Familia: "));
-    p.setVolumen(leerDecimal("Volumen (m3): ", 0));
-    p.setPeso(leerDecimal("Peso (kg): ", 0));
-    p.setRotacion(leerEntero("Rotación (unidades/mes): ", 0, Integer.MAX_VALUE));
+    p.setNombre(leerTexto("Nombre del producto: ", 25));
+    p.setSKU(leerSKU("SKU: "));
+    p.setFamilia(leerTexto("Familia: ", 25));
+    p.setVolumen(leerDecimal("Volumen (m3): ", 0.01, 100));
+    p.setPeso(leerDecimal("Peso (kg): ", 0.01, 5000));
+    p.setRotacion(leerEntero("Rotación (unidades/mes): ", 0, 100000));
     p.setClasificacion(leerClasificacion());
 
     System.out.println("Herramienta de picking:  1) Manual   2) Montacargas   3) Grúa");
@@ -32,14 +32,21 @@ public class Utils {
   }
 
   public static String leerTexto(String mensaje) {
+    return leerTexto(mensaje, Integer.MAX_VALUE);
+  }
+
+  public static String leerTexto(String mensaje, int maxLongitud) {
     Scanner sc = SharedScanner.getInstancia().getScanner();
     while (true) {
       System.out.print(mensaje);
-      String texto = sc.nextLine().trim();
-      if (!texto.isEmpty()) {
+      String texto = leerLinea(sc).trim();
+      if (texto.isEmpty()) {
+        error("El valor no puede estar vacío.");
+      } else if (texto.length() > maxLongitud) {
+        error("El texto no puede superar " + maxLongitud + " caracteres.");
+      } else {
         return texto;
       }
-      error("El valor no puede estar vacío.");
     }
   }
 
@@ -58,19 +65,38 @@ public class Utils {
     }
   }
 
-  public static double leerDecimal(String mensaje, double min) {
+  public static double leerDecimal(String mensaje, double min, double max) {
     while (true) {
       String texto = leerTexto(mensaje).replace(',', '.');
       try {
         double valor = Double.parseDouble(texto);
-        if (valor >= min) {
+        if (Double.isFinite(valor) && valor >= min && valor <= max) {
           return valor;
         }
-        error("Debe ser mayor o igual a " + min + ".");
+        error("Debe ser un número finito entre " + min + " y " + max + ".");
       } catch (NumberFormatException e) {
         error("Introduce un número (ej: 2.5).");
       }
     }
+  }
+
+  public static String leerSKU(String mensaje) {
+    while (true) {
+      String sku = leerTexto(mensaje).toUpperCase(java.util.Locale.ROOT);
+      if (sku.matches("SKU-[0-9]{3}")) {
+        return sku;
+      }
+      error("El SKU debe tener el formato SKU- seguido de 3 dígitos (ej: SKU-001).");
+    }
+  }
+
+  public static void mostrarMenu(String titulo, String[] opciones, String salida) {
+    titulo(titulo);
+    for (int i = 0; i < opciones.length; i++) {
+      System.out.printf("  %2d) %s%n", i + 1, opciones[i]);
+    }
+    System.out.println();
+    System.out.printf("  %2d) %s%n", 0, salida);
   }
 
   public static String leerClasificacion() {
@@ -98,7 +124,18 @@ public class Utils {
 
   public static void pausa() {
     System.out.print("\nPresiona ENTER para continuar...");
-    SharedScanner.getInstancia().getScanner().nextLine();
+    leerLinea(SharedScanner.getInstancia().getScanner());
+  }
+
+  // EOF se comunica al main para cerrar los recursos incluso a mitad de un formulario.
+  public static class FinEntrada extends RuntimeException {
+  }
+
+  private static String leerLinea(Scanner sc) {
+    if (!sc.hasNextLine()) {
+      throw new FinEntrada();
+    }
+    return sc.nextLine();
   }
 
   public static void titulo(String texto) {

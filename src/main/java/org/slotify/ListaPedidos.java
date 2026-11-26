@@ -44,6 +44,38 @@ public class ListaPedidos {
     numeroActualPedidos++;
   }
 
+  // O(n) tiempo y O(1) espacio adicional: FIFO dentro de cada prioridad.
+  public void insertarPorPrioridad(Pedido pedido) {
+    if (!pedido.isUrgente()) {
+      insertarAlFinal(pedido);
+      return;
+    }
+    if (cabeza == null || !cabeza.getDato().isUrgente()) {
+      insertarAlInicio(pedido);
+      return;
+    }
+    Nodo actual = cabeza;
+    while (actual.getSiguiente() != null && actual.getSiguiente().getDato().isUrgente()) {
+      actual = actual.getSiguiente();
+    }
+    Nodo nuevo = new Nodo(pedido);
+    nuevo.setSiguiente(actual.getSiguiente());
+    actual.setSiguiente(nuevo);
+    numeroActualPedidos++;
+  }
+
+  // Dequeue: O(1) tiempo y espacio; solo se cambia la cabeza.
+  public Pedido atenderSiguiente() {
+    if (cabeza == null) {
+      return null;
+    }
+    Nodo atendido = cabeza;
+    cabeza = atendido.getSiguiente();
+    atendido.setSiguiente(null);
+    numeroActualPedidos--;
+    return atendido.getDato();
+  }
+
   // Elimina el pedido con ese código. Se guarda el nodo anterior para poder
   // saltarse el nodo eliminado (anterior.siguiente = eliminado.siguiente).
   public Pedido eliminarPorCodigo(String codigo) {
@@ -335,8 +367,8 @@ public class ListaPedidos {
       return;
     }
 
-    String formato = "  %-3s %-9s %-20s %-9s %9s%n";
-    String cabecera = String.format(formato, "#", "Código", "Cliente", "SKU", "Cantidad");
+    String formato = "  %-3s %-9s %-20s %-9s %9s %-10s%n";
+    String cabecera = String.format(formato, "#", "Código", "Cliente", "SKU", "Cantidad", "Prioridad");
     System.out.print(cabecera);
     System.out.println("  " + "─".repeat(cabecera.length() - 3));
 
@@ -344,7 +376,8 @@ public class ListaPedidos {
     Nodo actual = cabeza;
     while (actual != null) {
       Pedido pedido = actual.getDato();
-      System.out.printf(formato, i, pedido.getCodigo(), pedido.getCliente(), pedido.getSKU(), pedido.getCantidad());
+      System.out.printf(formato, i, pedido.getCodigo(), pedido.getCliente(), pedido.getSKU(), pedido.getCantidad(),
+          pedido.isUrgente() ? "[URGENTE]" : "[NORMAL]");
       i++;
       actual = actual.getSiguiente();
     }
