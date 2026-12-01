@@ -10,11 +10,12 @@ public class Slotify {
   public static final int MIN_COLUMNAS = Almacen.MIN_COLUMNAS;
   public static final int MAX_COLUMNAS = Almacen.MAX_COLUMNAS;
 
-  private final Catalogo catalogo;
+  private Catalogo catalogo;
   private final ArbolCatalogo arbolCatalogo;
-  private final ListaPedidos pedidos;
+  private ListaPedidos pedidos;
   private final PilaCambios historial;
   private RutaPicking ruta;
+  private String nombreAlmacen;
 
   public Slotify() {
     this.catalogo = new Catalogo(CAPACIDAD_CATALOGO);
@@ -97,6 +98,60 @@ public class Slotify {
     Almacen.crearAlmacen(filas, columnas);
     historial.vaciar();
     ruta = null;
+  }
+
+  public void crearAlmacen(String nombre, int filas, int columnas) {
+    catalogo = new Catalogo(CAPACIDAD_CATALOGO);
+    pedidos = new ListaPedidos();
+    arbolCatalogo.vaciar();
+    nombreAlmacen = nombre;
+    crearAlmacen(filas, columnas);
+  }
+
+  public String getNombreAlmacen() {
+    return nombreAlmacen;
+  }
+
+  public ArchivoAlmacen.Resumen[] listarAlmacenes() {
+    return ArchivoAlmacen.listar();
+  }
+
+  public boolean existeAlmacenGuardado(String nombre) {
+    return ArchivoAlmacen.existe(nombre);
+  }
+
+  public boolean guardarAlmacen() {
+    if (nombreAlmacen == null) {
+      Utils.error("No hay ningún almacén abierto.");
+      return false;
+    }
+    return ArchivoAlmacen.guardar(nombreAlmacen, catalogo, pedidos);
+  }
+
+  public boolean abrirAlmacen(String archivo) {
+    Catalogo catalogoLeido = new Catalogo(CAPACIDAD_CATALOGO);
+    ListaPedidos pedidosLeidos = new ListaPedidos();
+
+    String nombre = ArchivoAlmacen.cargar(archivo, catalogoLeido, pedidosLeidos);
+    if (nombre == null) {
+      return false;
+    }
+
+    catalogo = catalogoLeido;
+    pedidos = pedidosLeidos;
+    nombreAlmacen = nombre;
+    arbolCatalogo.cargarBalanceado(catalogo);
+    historial.vaciar();
+    ruta = null;
+    return true;
+  }
+
+  public boolean eliminarAlmacen(String archivo) {
+    return ArchivoAlmacen.eliminar(archivo);
+  }
+
+  public String archivoDe(String nombre) {
+    return ArchivoAlmacen.archivoDe(nombre);
   }
 
   public boolean hayAlmacen() {

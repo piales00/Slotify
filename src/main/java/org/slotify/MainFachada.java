@@ -20,48 +20,164 @@ public class MainFachada {
     System.out.println("El main sólo pregunta y muestra; la fachada coordina catálogo, almacén y pedidos.");
     System.out.println();
 
-    prepararSistema();
-
     boolean salir = false;
     while (!salir) {
-      mostrarMenu();
-      int opcion = Utils.leerEntero("Elige una opción: ", 0, 5);
-      if (opcion == 0) {
-        salir = Utils.confirmar("¿Seguro que quieres salir?");
-      } else {
-        submenu(opcion);
+      Utils.mostrarMenu("MENÚ PRINCIPAL", new String[] {
+          "Ver almacenes guardados", "Crear un almacén nuevo", "Abrir un almacén guardado",
+          "Eliminar un almacén guardado" }, "Salir");
+      int opcion = Utils.leerEntero("Elige una opción: ", 0, 4);
+      switch (opcion) {
+        case 1 -> verAlmacenes();
+        case 2 -> crearAlmacenNuevo();
+        case 3 -> abrirAlmacenGuardado();
+        case 4 -> eliminarAlmacenGuardado();
+        default -> salir = Utils.confirmar("¿Seguro que quieres salir?");
       }
     }
 
     Utils.exito("¡Hasta luego! Gracias por usar Slotify.");
   }
 
-  private static void prepararSistema() {
-    Utils.titulo("CREAR TU ALMACÉN");
+  private static void verAlmacenes() {
+    Utils.titulo("ALMACENES GUARDADOS");
+    ArchivoAlmacen.Resumen[] almacenes = sistema.listarAlmacenes();
+    if (almacenes.length == 0) {
+      Utils.info("Todavía no hay almacenes guardados. Crea uno con la opción 2.");
+      Utils.pausa();
+      return;
+    }
+    mostrarTablaAlmacenes(almacenes);
+    Utils.pausa();
+  }
+
+  private static void mostrarTablaAlmacenes(ArchivoAlmacen.Resumen[] almacenes) {
+    String formato = "  %-3s %-22s %-10s %10s %8s %12s%n";
+    String cabecera = String.format(formato, "#", "Nombre", "Medidas", "Productos", "Pedidos", "Última vez");
+    System.out.print(cabecera);
+    System.out.println("  " + "─".repeat(cabecera.length() - 3));
+
+    for (int i = 0; i < almacenes.length; i++) {
+      ArchivoAlmacen.Resumen resumen = almacenes[i];
+      System.out.printf(formato, i + 1, recortar(resumen.nombre(), 22),
+          resumen.filas() + " x " + resumen.columnas(), resumen.productos(), resumen.pedidos(), resumen.fecha());
+    }
+  }
+
+  private static void crearAlmacenNuevo() {
+    Utils.titulo("CREAR UN ALMACÉN NUEVO");
     System.out.println("Los bordes serán paredes y el sistema reparte pasillos y estanterías automáticamente.");
+
+    String nombre = Utils.leerTexto("Nombre del almacén: ", 22);
+    if (sistema.existeAlmacenGuardado(nombre)
+        && !Utils.confirmar("Ya hay un almacén guardado en " + sistema.archivoDe(nombre) + ". ¿Lo reemplazas?")) {
+      return;
+    }
+
     int filas = Utils.leerEntero("¿Cuántas filas quieres (" + Slotify.MIN_FILAS + "-" + Slotify.MAX_FILAS + ")? ",
         Slotify.MIN_FILAS, Slotify.MAX_FILAS);
     int columnas = Utils.leerEntero(
         "¿Cuántas columnas quieres (" + Slotify.MIN_COLUMNAS + "-" + Slotify.MAX_COLUMNAS + ")? ",
         Slotify.MIN_COLUMNAS, Slotify.MAX_COLUMNAS);
 
-    sistema.crearAlmacen(filas, columnas);
-    sistema.cargarCatalogoDeEjemplo();
-    int colocados = sistema.llenarAlmacen();
-    sistema.cargarPedidosDeEjemplo();
+    sistema.crearAlmacen(nombre, filas, columnas);
 
-    Utils.exito("Almacén de " + filas + "x" + columnas + " creado con " + sistema.totalProductos()
-        + " productos de ejemplo (" + colocados + " colocados) y " + sistema.totalPedidos() + " pedidos.");
-    Utils.info("Los productos con más rotación se colocaron más cerca de la entrada (▲).");
+    if (Utils.confirmar("¿Quieres cargar los productos y pedidos de ejemplo?")) {
+      sistema.cargarCatalogoDeEjemplo();
+      int colocados = sistema.llenarAlmacen();
+      sistema.cargarPedidosDeEjemplo();
+      Utils.exito("Almacén \"" + nombre + "\" de " + filas + "x" + columnas + " creado con "
+          + sistema.totalProductos() + " productos (" + colocados + " colocados) y "
+          + sistema.totalPedidos() + " pedidos.");
+      Utils.info("Los productos con más rotación se colocaron más cerca de la entrada (▲).");
+    } else {
+      Utils.exito("Almacén \"" + nombre + "\" de " + filas + "x" + columnas + " creado vacío.");
+    }
+
     System.out.println();
     sistema.mostrarAlmacen();
     Utils.pausa();
+    trabajarConAlmacen();
+  }
+
+  private static void abrirAlmacenGuardado() {
+    Utils.titulo("ABRIR UN ALMACÉN");
+    ArchivoAlmacen.Resumen[] almacenes = sistema.listarAlmacenes();
+    if (almacenes.length == 0) {
+      Utils.info("Todavía no hay almacenes guardados. Crea uno con la opción 2.");
+      Utils.pausa();
+      return;
+    }
+
+    mostrarTablaAlmacenes(almacenes);
+    int elegido = Utils.leerEntero("Número del almacén (0 para volver): ", 0, almacenes.length);
+    if (elegido == 0) {
+      return;
+    }
+
+    if (!sistema.abrirAlmacen(almacenes[elegido - 1].archivo())) {
+      Utils.pausa();
+      return;
+    }
+
+    Utils.exito("Almacén \"" + sistema.getNombreAlmacen() + "\" abierto con " + sistema.totalProductos()
+        + " productos y " + sistema.totalPedidos() + " pedidos.");
+    System.out.println();
+    sistema.mostrarAlmacen();
+    Utils.pausa();
+    trabajarConAlmacen();
+  }
+
+  private static void eliminarAlmacenGuardado() {
+    Utils.titulo("ELIMINAR UN ALMACÉN");
+    ArchivoAlmacen.Resumen[] almacenes = sistema.listarAlmacenes();
+    if (almacenes.length == 0) {
+      Utils.info("Todavía no hay almacenes guardados.");
+      Utils.pausa();
+      return;
+    }
+
+    mostrarTablaAlmacenes(almacenes);
+    int elegido = Utils.leerEntero("Número del almacén a eliminar (0 para volver): ", 0, almacenes.length);
+    if (elegido == 0) {
+      return;
+    }
+
+    ArchivoAlmacen.Resumen objetivo = almacenes[elegido - 1];
+    if (!Utils.confirmar("Se borrará \"" + objetivo.nombre() + "\" y no se puede deshacer. ¿Continuar?")) {
+      return;
+    }
+
+    if (sistema.eliminarAlmacen(objetivo.archivo())) {
+      Utils.exito("Almacén \"" + objetivo.nombre() + "\" eliminado.");
+    }
+    Utils.pausa();
+  }
+
+  private static void trabajarConAlmacen() {
+    boolean volver = false;
+    while (!volver) {
+      mostrarMenu();
+      int opcion = Utils.leerEntero("Elige una opción: ", 0, 5);
+      if (opcion == 0) {
+        volver = true;
+      } else {
+        submenu(opcion);
+      }
+    }
+
+    if (sistema.guardarAlmacen()) {
+      Utils.exito("Cambios guardados en datos/" + sistema.archivoDe(sistema.getNombreAlmacen()) + ".");
+    }
   }
 
   private static void mostrarMenu() {
-    Utils.mostrarMenu("MENÚ PRINCIPAL", new String[] {
+    Utils.mostrarMenu("ALMACÉN: " + sistema.getNombreAlmacen(), new String[] {
         "Almacén", "Catálogo", "Pedidos (lista y cola con prioridad)",
-        "Ruta de picking", "Árbol binario (ABB)" }, "Salir");
+        "Ruta de picking", "Árbol binario (ABB)" }, "Guardar y volver al menú principal");
+  }
+
+  private static String recortar(String texto, int maximo) {
+    return texto.length() <= maximo ? texto : texto.substring(0, maximo - 1) + "…";
   }
 
   private static void submenu(int seccion) {
