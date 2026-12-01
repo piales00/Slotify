@@ -1,6 +1,6 @@
 package org.slotify;
 
-public class MainFachada {
+public class Main {
 
   private static final Slotify sistema = new Slotify();
 
@@ -14,8 +14,21 @@ public class MainFachada {
     }
   }
 
+  private static void mostrarBanner() {
+    System.out.println("""
+
+        ███████╗██╗      ██████╗ ████████╗██╗███████╗██╗   ██╗
+        ██╔════╝██║     ██╔═══██╗╚══██╔══╝██║██╔════╝╚██╗ ██╔╝
+        ███████╗██║     ██║   ██║   ██║   ██║█████╗   ╚████╔╝
+        ╚════██║██║     ██║   ██║   ██║   ██║██╔══╝    ╚██╔╝
+        ███████║███████╗╚██████╔╝   ██║   ██║██║        ██║
+        ╚══════╝╚══════╝ ╚═════╝    ╚═╝   ╚═╝╚═╝        ╚═╝
+                  Gestión inteligente de almacenes
+        """);
+  }
+
   private static void iniciar() {
-    Utils.titulo("SLOTIFY · Menú (patrón Fachada)");
+    mostrarBanner();
     System.out.println("Todo lo que verás pasa por una sola clase: Slotify.");
     System.out.println("El main sólo pregunta y muestra; la fachada coordina catálogo, almacén y pedidos.");
     System.out.println();
@@ -157,9 +170,12 @@ public class MainFachada {
     boolean volver = false;
     while (!volver) {
       mostrarMenu();
-      int opcion = Utils.leerEntero("Elige una opción: ", 0, 5);
+      int opcion = Utils.leerEntero("Elige una opción: ", 0, 6);
       if (opcion == 0) {
         volver = true;
+      } else if (opcion == 6) {
+        reporteGeneral();
+        Utils.pausa();
       } else {
         submenu(opcion);
       }
@@ -173,11 +189,48 @@ public class MainFachada {
   private static void mostrarMenu() {
     Utils.mostrarMenu("ALMACÉN: " + sistema.getNombreAlmacen(), new String[] {
         "Almacén", "Catálogo", "Pedidos (lista y cola con prioridad)",
-        "Ruta de picking", "Árbol binario (ABB)" }, "Guardar y volver al menú principal");
+        "Ruta de picking", "Árbol binario (ABB)", "Reporte general" }, "Guardar y volver al menú principal");
   }
 
   private static String recortar(String texto, int maximo) {
     return texto.length() <= maximo ? texto : texto.substring(0, maximo - 1) + "…";
+  }
+
+  private static void reporteGeneral() {
+    Utils.titulo("REPORTE GENERAL");
+    int ocupados = sistema.estantesOcupados();
+    int capacidad = ocupados + sistema.estantesLibres();
+    int porcentaje = capacidad == 0 ? 0 : ocupados * 100 / capacidad;
+    int urgentes = sistema.contarPedidosUrgentes();
+
+    System.out.println(" ALMACÉN");
+    System.out.println("   Tamaño              : " + sistema.getFilas() + "x" + sistema.getColumnas()
+        + "  ·  " + sistema.getPasillos() + " pasillo(s)");
+    System.out.println("   Estanterías         : " + ocupados + "/" + capacidad + " ocupadas (" + porcentaje + "%)");
+    System.out.println("   Cambios deshacibles : " + sistema.cambiosEnHistorial() + "/" + sistema.capacidadHistorial());
+    System.out.println();
+    System.out.println(" CATÁLOGO");
+    System.out.println("   Productos           : " + sistema.totalProductos());
+    System.out.println("   Por clasificación   : A = " + sistema.contarProductosPorClasificacion("A")
+        + "  ·  B = " + sistema.contarProductosPorClasificacion("B")
+        + "  ·  C = " + sistema.contarProductosPorClasificacion("C"));
+    System.out.println();
+    System.out.println(" PEDIDOS");
+    System.out.println("   En cola             : " + sistema.totalPedidos()
+        + "  (urgentes = " + urgentes + "  ·  normales = " + (sistema.totalPedidos() - urgentes) + ")");
+    System.out.println("   Unidades pedidas    : " + sistema.totalUnidadesPedidas());
+    System.out.println();
+    System.out.println(" RUTA DE PICKING");
+    if (sistema.paradasEnRuta() == 0) {
+      System.out.println("   Sin armar (Ruta de picking → 1)");
+    } else {
+      System.out.println("   Paradas             : " + sistema.paradasEnRuta()
+          + "  ·  distancia " + sistema.distanciaRuta() + " celda(s)");
+    }
+    System.out.println();
+    System.out.println(" ÁRBOL BINARIO (ABB)");
+    System.out.println("   Nodos / altura      : " + sistema.nodosArbol() + " / " + sistema.alturaArbol()
+        + "  ·  " + (sistema.arbolBalanceado() ? "balanceado" : "no balanceado"));
   }
 
   private static void submenu(int seccion) {
@@ -576,7 +629,8 @@ public class MainFachada {
       return;
     }
 
-    String sku = Utils.leerTexto("SKU para buscar el primer pedido que lo pide (ej: SKU-001): ").toUpperCase(java.util.Locale.ROOT);
+    String sku = Utils.leerTexto("SKU para buscar el primer pedido que lo pide (ej: SKU-001): ")
+        .toUpperCase(java.util.Locale.ROOT);
     Pedido porSKU = sistema.buscarPedidoPorSKU(sku);
     if (porSKU == null) {
       Utils.error("Ningún pedido de la lista incluye ese SKU.");

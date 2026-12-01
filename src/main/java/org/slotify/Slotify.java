@@ -423,6 +423,42 @@ public class Slotify {
     arbolCatalogo.describirNodo(sku);
   }
 
+  // ── Datos para el reporte general ──
+
+  // Recorrido lineal del arreglo: O(n)
+  public int contarProductosPorClasificacion(String clasificacion) {
+    int total = 0;
+    for (int i = 0; i < catalogo.numeroActualProductos; i++) {
+      if (catalogo.getProducto(i).getClasificacion().equals(clasificacion)) {
+        total++;
+      }
+    }
+    return total;
+  }
+
+  // Recorrido de la lista desde la cabeza: O(n)
+  public int contarPedidosUrgentes() {
+    int total = 0;
+    for (Pedido pedido : pedidos.aArreglo()) {
+      if (pedido.isUrgente()) {
+        total++;
+      }
+    }
+    return total;
+  }
+
+  public int nodosArbol() {
+    return arbolCatalogo.contarNodos();
+  }
+
+  public int alturaArbol() {
+    return arbolCatalogo.altura();
+  }
+
+  public boolean arbolBalanceado() {
+    return arbolCatalogo.esBalanceado();
+  }
+
   public void cargarPedidosDeEjemplo() {
     DatosIniciales.cargarPedidos(pedidos);
   }
