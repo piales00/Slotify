@@ -12,12 +12,12 @@ public class Utils {
     p.setFamilia(leerTexto("Familia: ", 25));
     p.setVolumen(leerDecimal("Volumen (m3): ", 0.01, 100));
     p.setPeso(leerDecimal("Peso (kg): ", 0.01, 5000));
-    p.setRotacion(leerEntero("Rotación (unidades/mes): ", 0, 100000));
+    p.setRotacion(leerEntero("Rotacion (unidades/mes): ", 0, 100000));
     p.setClasificacion(leerClasificacion());
 
-    System.out.println("Herramienta de picking:  1) Manual   2) Montacargas   3) Grúa");
-    int herramienta = leerEntero("Opción: ", 1, 3);
-    String[] herramientas = { "Manual", "Montacargas", "Grúa" };
+    System.out.println("Herramienta de picking:  1) Manual   2) Montacargas   3) Grua");
+    int herramienta = leerEntero("Opcion: ", 1, 3);
+    String[] herramientas = { "Manual", "Montacargas", "Grua" };
     p.setHerramienta(herramientas[herramienta - 1]);
 
     return p;
@@ -41,7 +41,7 @@ public class Utils {
       System.out.print(mensaje);
       String texto = leerLinea(sc).trim();
       if (texto.isEmpty()) {
-        error("El valor no puede estar vacío.");
+        error("El valor no puede estar vacio.");
       } else if (texto.length() > maxLongitud) {
         error("El texto no puede superar " + maxLongitud + " caracteres.");
       } else {
@@ -60,7 +60,7 @@ public class Utils {
         }
         error("Debe estar entre " + min + " y " + max + ".");
       } catch (NumberFormatException e) {
-        error("Introduce un número entero.");
+        error("Introduce un numero entero.");
       }
     }
   }
@@ -73,9 +73,9 @@ public class Utils {
         if (Double.isFinite(valor) && valor >= min && valor <= max) {
           return valor;
         }
-        error("Debe ser un número finito entre " + min + " y " + max + ".");
+        error("Debe ser un numero finito entre " + min + " y " + max + ".");
       } catch (NumberFormatException e) {
-        error("Introduce un número (ej: 2.5).");
+        error("Introduce un numero (ej: 2.5).");
       }
     }
   }
@@ -86,7 +86,7 @@ public class Utils {
       if (sku.matches("SKU-[0-9]{3}")) {
         return sku;
       }
-      error("El SKU debe tener el formato SKU- seguido de 3 dígitos (ej: SKU-001).");
+      error("El SKU debe tener el formato SKU- seguido de 3 digitos (ej: SKU-001).");
     }
   }
 
@@ -101,7 +101,7 @@ public class Utils {
 
   public static String leerClasificacion() {
     while (true) {
-      String texto = leerTexto("Clasificación ABC (A/B/C): ").toUpperCase();
+      String texto = leerTexto("Clasificacion ABC (A/B/C): ").toUpperCase();
       if (texto.equals("A") || texto.equals("B") || texto.equals("C")) {
         return texto;
       }
@@ -112,7 +112,7 @@ public class Utils {
   public static boolean confirmar(String mensaje) {
     while (true) {
       String texto = leerTexto(mensaje + " (s/n): ").toLowerCase();
-      if (texto.equals("s") || texto.equals("si") || texto.equals("sí")) {
+      if (texto.equals("s") || texto.equals("si") || texto.equals("s\u00ed")) {
         return true;
       }
       if (texto.equals("n") || texto.equals("no")) {
@@ -139,22 +139,22 @@ public class Utils {
   }
 
   public static void titulo(String texto) {
-    String linea = "═".repeat(texto.length() + 4);
+    String linea = "=".repeat(texto.length() + 4);
     System.out.println();
-    System.out.println("╔" + linea + "╗");
-    System.out.println("║  " + texto + "  ║");
-    System.out.println("╚" + linea + "╝");
+    System.out.println("+" + linea + "+");
+    System.out.println("|  " + texto + "  |");
+    System.out.println("+" + linea + "+");
   }
 
   public static void exito(String texto) {
-    System.out.println("✔ " + texto);
+    System.out.println("[OK] " + texto);
   }
 
   public static void error(String texto) {
-    System.out.println("✘ " + texto);
+    System.out.println("[X] " + texto);
   }
 
   public static void info(String texto) {
-    System.out.println("ℹ " + texto);
+    System.out.println("[i] " + texto);
   }
 }

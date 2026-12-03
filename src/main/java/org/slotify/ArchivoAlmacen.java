@@ -61,7 +61,7 @@ public class ArchivoAlmacen {
 
   public static boolean guardar(String nombre, Catalogo catalogo, ListaPedidos pedidos) {
     if (!Almacen.existe()) {
-      Utils.error("No hay ningún almacén abierto.");
+      Utils.error("No hay ningun almacen abierto.");
       return false;
     }
 
@@ -88,7 +88,7 @@ public class ArchivoAlmacen {
       salida.println("  ]");
       salida.println("}");
     } catch (IOException e) {
-      Utils.error("No se pudo guardar el almacén: " + e.getMessage());
+      Utils.error("No se pudo guardar el almacen: " + e.getMessage());
       return false;
     }
     return true;
@@ -97,7 +97,7 @@ public class ArchivoAlmacen {
   public static String cargar(String archivo, Catalogo catalogo, ListaPedidos pedidos) {
     File origen = new File(CARPETA, archivo);
     if (!origen.exists()) {
-      Utils.error("No se encontró el archivo " + archivo + ".");
+      Utils.error("No se encontro el archivo " + archivo + ".");
       return null;
     }
 
@@ -127,12 +127,12 @@ public class ArchivoAlmacen {
         linea = entrada.readLine();
       }
     } catch (IOException e) {
-      Utils.error("No se pudo leer el almacén: " + e.getMessage());
+      Utils.error("No se pudo leer el almacen: " + e.getMessage());
       return null;
     }
 
     if (nombre == null || !Almacen.existe()) {
-      Utils.error("El archivo " + archivo + " está incompleto.");
+      Utils.error("El archivo " + archivo + " esta incompleto.");
       return null;
     }
     return nombre;
@@ -141,7 +141,7 @@ public class ArchivoAlmacen {
   public static boolean eliminar(String archivo) {
     File objetivo = new File(CARPETA, archivo);
     if (!objetivo.exists()) {
-      Utils.error("No se encontró el archivo " + archivo + ".");
+      Utils.error("No se encontro el archivo " + archivo + ".");
       return false;
     }
     if (!objetivo.delete()) {

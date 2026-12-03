@@ -1,6 +1,6 @@
 package org.slotify;
 
-// Nodo del árbol binario del catálogo: guarda un producto y dos punteros,
+// Nodo del arbol binario del catalogo: guarda un producto y dos punteros,
 // uno al hijo izquierdo y otro al hijo derecho. Si ambos son null, el nodo es una hoja.
 public class NodoArbol {
   private Producto dato;

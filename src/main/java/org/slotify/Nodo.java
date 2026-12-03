@@ -1,7 +1,7 @@
 package org.slotify;
 
 // Nodo de la lista enlazada de pedidos, guarda el dato del pedido y la referencia al siguiente nodo
-// El último tiene de nodo null
+// El ultimo tiene de nodo null
 public class Nodo {
   private Pedido dato;
   private Nodo siguiente;

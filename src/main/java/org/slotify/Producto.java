@@ -1,6 +1,6 @@
 package org.slotify;
 
-// SKU, familia/grupo de producto, volumen, peso, demanda/rotación, clasificación ABC, herramienta de picking requerida (manual, montacargas, grúa).
+// SKU, familia/grupo de producto, volumen, peso, demanda/rotacion, clasificacion ABC, herramienta de picking requerida (manual, montacargas, grua).
 public class Producto {
   private String nombre;
   private String SKU;
@@ -42,7 +42,7 @@ public class Producto {
     this.nombre = newNombre;
   }
 
-  // SKU encapsulación
+  // SKU encapsulacion
   public String getSKU() {
     return SKU;
   }
@@ -51,7 +51,7 @@ public class Producto {
     this.SKU = newSKU;
   }
 
-  // familia encapsulación
+  // familia encapsulacion
   public String getFamilia() {
     return familia;
   }
@@ -60,7 +60,7 @@ public class Producto {
     this.familia = newFamilia;
   }
 
-  // volumen encapsulación
+  // volumen encapsulacion
   public Double getVolumen() {
     return volumen;
   }
@@ -69,7 +69,7 @@ public class Producto {
     this.volumen = newVolumen;
   }
 
-  // peso encapsulación
+  // peso encapsulacion
   public Double getPeso() {
     return peso;
   }
@@ -78,7 +78,7 @@ public class Producto {
     this.peso = newPeso;
   }
 
-  // rotacion encapsulación
+  // rotacion encapsulacion
   public int getRotacion() {
     return rotacion;
   }
@@ -96,7 +96,7 @@ public class Producto {
     this.clasificacion = newClasificacion;
   }
 
-  // herramientaPicking encapsulación
+  // herramientaPicking encapsulacion
   public String getHerramienta() {
     return herramientaPicking;
   }

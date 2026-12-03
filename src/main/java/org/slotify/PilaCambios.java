@@ -28,7 +28,7 @@ public class PilaCambios {
 
   public boolean push(Cambio cambio) {
     if (estaLlena()) {
-      Utils.error("Pila llena (desbordamiento): este cambio no se podrá deshacer.");
+      Utils.error("Pila llena (desbordamiento): este cambio no se podra deshacer.");
       return false;
     }
     tope++;
@@ -58,14 +58,14 @@ public class PilaCambios {
 
   public void mostrar() {
     if (estaVacia()) {
-      System.out.println("  (pila vacía · tope = -1)");
+      System.out.println("  (pila vacia . tope = -1)");
       return;
     }
 
     for (int i = tope; i >= 0; i--) {
-      String marca = i == tope ? "tope →" : "      ";
+      String marca = i == tope ? "tope ->" : "      ";
       System.out.printf("  %s [%d] %s%n", marca, i, elementos[i]);
     }
-    System.out.println("  Ocupación: " + tamano() + "/" + elementos.length + "  ·  tope = " + tope);
+    System.out.println("  Ocupacion: " + tamano() + "/" + elementos.length + "  |  tope = " + tope);
   }
 }

@@ -78,7 +78,7 @@ public class RutaPicking {
       NodoParada siguiente = actual.getSiguiente();
       int tramo = actual.getDato().distanciaA(siguiente.getDato());
       acumulado += tramo;
-      System.out.printf("  paso %d · %-8s → %-8s  %2d celda(s)  ·  acumulado: %d%n",
+      System.out.printf("  paso %d . %-8s -> %-8s  %2d celda(s)  |  acumulado: %d%n",
           paso, actual.getDato().getCodigoPedido(), siguiente.getDato().getCodigoPedido(), tramo, acumulado);
       paso++;
       actual = siguiente;
@@ -161,7 +161,7 @@ public class RutaPicking {
     String formato = "  %-3s %-9s %-9s %9s %8s %-9s%n";
     String cabecera = String.format(formato, "#", "Pedido", "SKU", "Cantidad", "Pasillo", "Celda");
     System.out.print(cabecera);
-    System.out.println("  " + "─".repeat(cabecera.length() - 3));
+    System.out.println("  " + "-".repeat(cabecera.length() - 3));
 
     int i = 1;
     NodoParada actual = dock.getSiguiente();
@@ -178,7 +178,7 @@ public class RutaPicking {
     StringBuilder sb = new StringBuilder("  ");
     NodoParada actual = dock;
     do {
-      sb.append("[").append(actual.getDato().getCodigoPedido()).append("] → ");
+      sb.append("[").append(actual.getDato().getCodigoPedido()).append("] -> ");
       actual = actual.getSiguiente();
     } while (actual != dock);
     sb.append("[DOCK] (vuelve al inicio)");

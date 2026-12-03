@@ -42,8 +42,8 @@ public class Slotify {
 
   public enum OrdenCatalogo {
     NOMBRE("Por nombre", "Bubble sort"),
-    ROTACION("Por rotación", "Selection sort"),
-    CLASIFICACION("Por clasificación", "Insertion sort"),
+    ROTACION("Por rotacion", "Selection sort"),
+    CLASIFICACION("Por clasificacion", "Insertion sort"),
     PESO("Por peso", "Shell sort"),
     SKU("Por SKU", "Merge sort"),
     VOLUMEN("Por volumen", "Quick sort"),
@@ -67,9 +67,9 @@ public class Slotify {
   }
 
   public enum OrdenPedidos {
-    CODIGO("Por código", "Insertion sort REENLAZANDO nodos", "O(n²), estable"),
-    CANTIDAD("Por cantidad ↓", "Selection sort intercambiando datos", "O(n²), no estable"),
-    CLIENTE("Por cliente", "Bubble sort intercambiando datos", "O(n) si ya está ordenada");
+    CODIGO("Por codigo", "Insertion sort REENLAZANDO nodos", "O(n2), estable"),
+    CANTIDAD("Por cantidad (desc)", "Selection sort intercambiando datos", "O(n2), no estable"),
+    CLIENTE("Por cliente", "Bubble sort intercambiando datos", "O(n) si ya esta ordenada");
 
     private final String criterio;
     private final String algoritmo;
@@ -122,7 +122,7 @@ public class Slotify {
 
   public boolean guardarAlmacen() {
     if (nombreAlmacen == null) {
-      Utils.error("No hay ningún almacén abierto.");
+      Utils.error("No hay ningun almacen abierto.");
       return false;
     }
     return ArchivoAlmacen.guardar(nombreAlmacen, catalogo, pedidos);
@@ -188,7 +188,7 @@ public class Slotify {
 
   public void cargarCatalogoDeEjemplo() {
     DatosIniciales.cargarProductos(catalogo);
-    // Los SKU de ejemplo vienen ordenados: cargarlos tal cual dejaría el ABB degenerado
+    // Los SKU de ejemplo vienen ordenados: cargarlos tal cual dejaria el ABB degenerado
     cargarArbolCatalogoBalanceado();
   }
 
@@ -240,7 +240,7 @@ public class Slotify {
 
   public int llenarAlmacen() {
     if (!Almacen.existe()) {
-      Utils.error("Primero hay que crear el almacén.");
+      Utils.error("Primero hay que crear el almacen.");
       return 0;
     }
     int colocados = Almacen.ubicarProductos(catalogo);
@@ -250,7 +250,7 @@ public class Slotify {
 
   public boolean colocarProducto(Producto producto, int fila, int columna) {
     if (!Almacen.existe()) {
-      Utils.error("Primero hay que crear el almacén.");
+      Utils.error("Primero hay que crear el almacen.");
       return false;
     }
     boolean colocado = Almacen.agregarProducto(producto, fila, columna);
@@ -262,7 +262,7 @@ public class Slotify {
 
   public Producto retirarDeUbicacion(int fila, int columna) {
     if (!Almacen.existe()) {
-      Utils.error("Primero hay que crear el almacén.");
+      Utils.error("Primero hay que crear el almacen.");
       return null;
     }
     Producto retirado = Almacen.eliminarProducto(fila, columna);
@@ -304,7 +304,7 @@ public class Slotify {
 
     if (cambio.getTipo() == TipoCambio.COLOCAR) {
       if (ubicacion == null || ubicacion[0] != cambio.getFila() || ubicacion[1] != cambio.getColumna()) {
-        Utils.error(sku + " ya no está en (" + cambio.getFila() + ", " + cambio.getColumna()
+        Utils.error(sku + " ya no esta en (" + cambio.getFila() + ", " + cambio.getColumna()
             + "), no se puede deshacer.");
         return null;
       }
@@ -314,11 +314,11 @@ public class Slotify {
 
     Producto actual = catalogo.buscarProductoPorSKU(sku);
     if (actual == null) {
-      Utils.error(sku + " ya no existe en el catálogo, no se puede volver a colocar.");
+      Utils.error(sku + " ya no existe en el catalogo, no se puede volver a colocar.");
       return null;
     }
     if (ubicacion != null) {
-      Utils.error(sku + " ya está colocado en " + Almacen.describirUbicacion(ubicacion[0], ubicacion[1]) + ".");
+      Utils.error(sku + " ya esta colocado en " + Almacen.describirUbicacion(ubicacion[0], ubicacion[1]) + ".");
       return null;
     }
     if (!Almacen.agregarProducto(actual, cambio.getFila(), cambio.getColumna())) {
@@ -348,7 +348,7 @@ public class Slotify {
     }
 
     int[] ubicacion = ubicacionDe(original.getSKU());
-    // Se reemplaza también con el mismo SKU para no dejar el dato anterior en el nodo.
+    // Se reemplaza tambien con el mismo SKU para no dejar el dato anterior en el nodo.
     arbolCatalogo.eliminar(original.getSKU());
     catalogo.actualizarProducto(original, nuevo);
     arbolCatalogo.insertar(nuevo);
@@ -423,7 +423,7 @@ public class Slotify {
     arbolCatalogo.describirNodo(sku);
   }
 
-  // ── Datos para el reporte general ──
+  // -- Datos para el reporte general --
 
   // Recorrido lineal del arreglo: O(n)
   public int contarProductosPorClasificacion(String clasificacion) {
@@ -501,13 +501,13 @@ public class Slotify {
 
   public Pedido registrarPedido(String codigo, String cliente, String sku, int cantidad, boolean urgente) {
     if (pedidos.existeCodigo(codigo)) {
-      Utils.error("Ya existe un pedido con el código " + codigo + ".");
+      Utils.error("Ya existe un pedido con el codigo " + codigo + ".");
       return null;
     }
 
     Producto producto = catalogo.buscarProductoPorSKU(sku);
     if (producto == null) {
-      Utils.error("No existe ningún producto con el SKU " + sku + " en el catálogo.");
+      Utils.error("No existe ningun producto con el SKU " + sku + " en el catalogo.");
       return null;
     }
 
@@ -537,7 +537,7 @@ public class Slotify {
   }
 
   public void ordenarPedidos(OrdenPedidos orden) {
-    // La demostración ordena otros nodos para conservar el FIFO de la cola original.
+    // La demostracion ordena otros nodos para conservar el FIFO de la cola original.
     ListaPedidos vista = new ListaPedidos();
     for (Pedido pedido : pedidos.aArreglo()) {
       vista.insertarAlFinal(pedido);
@@ -553,7 +553,7 @@ public class Slotify {
 
   public int armarRuta() {
     if (!Almacen.existe()) {
-      Utils.error("Primero hay que crear el almacén.");
+      Utils.error("Primero hay que crear el almacen.");
       return 0;
     }
 
@@ -562,7 +562,7 @@ public class Slotify {
     for (Pedido pedido : pedidos.aArreglo()) {
       int[] ubicacion = Almacen.buscarUbicacion(pedido.getSKU());
       if (ubicacion == null) {
-        Utils.info(pedido.getCodigo() + ": " + pedido.getSKU() + " no está en el almacén, queda fuera de la ruta.");
+        Utils.info(pedido.getCodigo() + ": " + pedido.getSKU() + " no esta en el almacen, queda fuera de la ruta.");
         omitidos++;
         continue;
       }
@@ -588,7 +588,7 @@ public class Slotify {
 
   public void mostrarRuta() {
     if (ruta == null) {
-      System.out.println("  (todavía no se armó la ruta)");
+      System.out.println("  (todavia no se armo la ruta)");
       return;
     }
     ruta.mostrarTabla();

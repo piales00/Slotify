@@ -1,6 +1,6 @@
 package org.slotify;
 
-// La clase de pedido, solo guarda el sku del producto para que si se actualiza el nombre del producto o catálogo
+// La clase de pedido, solo guarda el sku del producto para que si se actualiza el nombre del producto o catalogo
 // el pedido no muestre datos viejos
 public class Pedido {
   private String codigo;

@@ -31,7 +31,7 @@ public class Cambio {
 
   @Override
   public String toString() {
-    String accion = tipo == TipoCambio.COLOCAR ? "Colocó" : "Retiró";
+    String accion = tipo == TipoCambio.COLOCAR ? "Coloco" : "Retiro";
     String preposicion = tipo == TipoCambio.COLOCAR ? "en" : "de";
     return accion + " " + producto.getSKU() + " (" + producto.getNombre() + ") " + preposicion
         + " (" + fila + ", " + columna + ")";

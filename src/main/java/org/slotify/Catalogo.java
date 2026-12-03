@@ -35,7 +35,7 @@ public class Catalogo {
 
   public boolean agregarProducto(Producto producto) {
     if (this.numeroActualProductos == totalProductos) {
-      System.out.println("SE HA ALCANZADO EL LIMITE, POR FAVOR EXTENDER EL TAMAÑO");
+      System.out.println("SE HA ALCANZADO EL LIMITE, POR FAVOR EXTENDER EL TAMANIO");
       return false;
     }
 
@@ -80,15 +80,15 @@ public class Catalogo {
 
   public void mostrarTabla() {
     if (numeroActualProductos == 0) {
-      System.out.println("  (catálogo vacío)");
+      System.out.println("  (catalogo vacio)");
       return;
     }
 
     String formato = "  %-3s %-9s %-24s %-12s %8s %8s %8s %4s  %-11s%n";
-    String cabecera = String.format(formato, "#", "SKU", "Nombre", "Familia", "Vol(m3)", "Peso(kg)", "Rotación",
+    String cabecera = String.format(formato, "#", "SKU", "Nombre", "Familia", "Vol(m3)", "Peso(kg)", "Rotacion",
         "ABC", "Picking");
     System.out.print(cabecera);
-    System.out.println("  " + "─".repeat(cabecera.length() - 3));
+    System.out.println("  " + "-".repeat(cabecera.length() - 3));
 
     for (int i = 0; i < numeroActualProductos; i++) {
       Producto p = productos[i];
@@ -364,7 +364,7 @@ public class Catalogo {
     if (texto == null) {
       return "-";
     }
-    return texto.length() <= maximo ? texto : texto.substring(0, maximo - 1) + "…";
+    return texto.length() <= maximo ? texto : texto.substring(0, maximo - 1) + "...";
   }
 
 }

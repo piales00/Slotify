@@ -62,7 +62,7 @@ public class Parada {
     if (dock) {
       return "DOCK (" + fila + ", " + columna + ")";
     }
-    return codigoPedido + " · " + cantidad + " x " + sku + " · pasillo " + pasillo
+    return codigoPedido + " . " + cantidad + " x " + sku + " . pasillo " + pasillo
         + " (" + fila + ", " + columna + ")";
   }
 }

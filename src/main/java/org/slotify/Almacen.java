@@ -66,13 +66,13 @@ public class Almacen {
           continue;
         }
 
-        // Primera y última fila interior
+        // Primera y ultima fila interior
         if (i == 1 || i == filas - 2) {
           almacen[i][j] = new Celda(EstadoProducto.PASILLO);
           continue;
         }
 
-        int k = j - 1; // posición dentro de
+        int k = j - 1; // posicion dentro de
         int numeroPasillo = k / 3 + 1;
         boolean ultimaColumna = j == columnas - 2;
 
@@ -95,13 +95,13 @@ public class Almacen {
 
   public static boolean agregarProducto(Producto producto, int fila, int columna) {
     if (!posicionValida(fila, columna)) {
-      Utils.error("La posición (" + fila + ", " + columna + ") está fuera del almacén.");
+      Utils.error("La posicion (" + fila + ", " + columna + ") esta fuera del almacen.");
       return false;
     }
 
     Celda celda = INSTANCIA.almacen[fila][columna];
     if (celda.getEstado() != EstadoProducto.VACIO) {
-      Utils.error("No se puede colocar ahí: la celda es " + celda.getEstado() + ".");
+      Utils.error("No se puede colocar ahi: la celda es " + celda.getEstado() + ".");
       return false;
     }
 
@@ -112,13 +112,13 @@ public class Almacen {
 
   public static Producto eliminarProducto(int fila, int columna) {
     if (!posicionValida(fila, columna)) {
-      Utils.error("La posición (" + fila + ", " + columna + ") está fuera del almacén.");
+      Utils.error("La posicion (" + fila + ", " + columna + ") esta fuera del almacen.");
       return null;
     }
 
     Celda celda = INSTANCIA.almacen[fila][columna];
     if (celda.getEstado() != EstadoProducto.OCUPADO) {
-      Utils.error("En esa posición no hay ningún producto.");
+      Utils.error("En esa posicion no hay ningun producto.");
       return null;
     }
 
@@ -143,7 +143,7 @@ public class Almacen {
 
   public static String describirUbicacion(int fila, int columna) {
     Celda celda = INSTANCIA.almacen[fila][columna];
-    return "Pasillo " + celda.getPasillo() + " · fila " + fila + " · columna " + columna;
+    return "Pasillo " + celda.getPasillo() + " . fila " + fila + " . columna " + columna;
   }
 
   public static int ubicarProductos(Catalogo catalogo) {
@@ -177,7 +177,7 @@ public class Almacen {
         continue;
       }
       if (siguienteLibre == totalLibres) {
-        Utils.error("No hay más espacio: " + (copia.numeroActualProductos - p) + " producto(s) sin ubicar.");
+        Utils.error("No hay mas espacio: " + (copia.numeroActualProductos - p) + " producto(s) sin ubicar.");
         break;
       }
       int[] celda = libres[siguienteLibre++];
@@ -218,14 +218,14 @@ public class Almacen {
 
     System.out.print(sb);
     System.out.println();
-    System.out.println("  ███ Pared    ·  Pasillo    ▲  Entrada   [ ] Libre   [A][B][C] Ocupado (ABC)");
+    System.out.println("  ### Pared    .  Pasillo    ^  Entrada   [ ] Libre   [A][B][C] Ocupado (ABC)");
 
     int capacidad = contarEstado(EstadoProducto.VACIO) + contarEstado(EstadoProducto.OCUPADO);
     int ocupadas = contarEstado(EstadoProducto.OCUPADO);
     int porcentaje = capacidad == 0 ? 0 : ocupadas * 100 / capacidad;
-    System.out.println("  Tamaño: " + INSTANCIA.filas + "x" + INSTANCIA.columnas
+    System.out.println("  Tamanio: " + INSTANCIA.filas + "x" + INSTANCIA.columnas
         + "  |  Pasillos: " + INSTANCIA.pasillos
-        + "  |  Ocupación: " + ocupadas + "/" + capacidad + " (" + porcentaje + "%)");
+        + "  |  Ocupacion: " + ocupadas + "/" + capacidad + " (" + porcentaje + "%)");
   }
 
   public static void mostrarProductosPorPasillo() {
@@ -251,15 +251,15 @@ public class Almacen {
 
   private static String dibujarCelda(int fila, int columna) {
     if (fila == INSTANCIA.entradaFila && columna == INSTANCIA.entradaColumna) {
-      return " ▲ ";
+      return " ^ ";
     }
 
     Celda celda = INSTANCIA.almacen[fila][columna];
     switch (celda.getEstado()) {
       case PARED:
-        return "███";
+        return "###";
       case PASILLO:
-        return " · ";
+        return " . ";
       case VACIO:
         return "[ ]";
       default:

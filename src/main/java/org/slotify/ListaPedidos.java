@@ -1,6 +1,6 @@
 package org.slotify;
 
-//Lista enlazada de pedidos, a diferencia de catalogo este no es estático, crece y decrece con los dos
+//Lista enlazada de pedidos, a diferencia de catalogo este no es estatico, crece y decrece con los dos
 public class ListaPedidos {
 
   private Nodo cabeza;
@@ -76,7 +76,7 @@ public class ListaPedidos {
     return atendido.getDato();
   }
 
-  // Elimina el pedido con ese código. Se guarda el nodo anterior para poder
+  // Elimina el pedido con ese codigo. Se guarda el nodo anterior para poder
   // saltarse el nodo eliminado (anterior.siguiente = eliminado.siguiente).
   public Pedido eliminarPorCodigo(String codigo) {
     if (cabeza == null || codigo == null) {
@@ -107,12 +107,12 @@ public class ListaPedidos {
 
   // ---------------------------------------------------------------
   // RECORRIDO
-  // En una lista enlazada no hay índices: para llegar a cualquier nodo hay que
+  // En una lista enlazada no hay indices: para llegar a cualquier nodo hay que
   // empezar en la cabeza y seguir los enlaces uno por uno. Todos los recorridos
-  // usan el mismo patrón: actual = cabeza; while (actual != null) actual = actual.siguiente;
+  // usan el mismo patron: actual = cabeza; while (actual != null) actual = actual.siguiente;
   // ---------------------------------------------------------------
 
-  // Recorrido completo mostrando cada paso, para ver cómo se camina la lista.
+  // Recorrido completo mostrando cada paso, para ver como se camina la lista.
   public void recorrer() {
     if (estaVacia()) {
       System.out.println("  (no hay pedidos que recorrer)");
@@ -126,7 +126,7 @@ public class ListaPedidos {
       String enlace = actual.getSiguiente() == null
           ? "null (fin de la lista)"
           : actual.getSiguiente().getDato().getCodigo();
-      System.out.printf("  paso %d → nodo[%d] %s  ·  siguiente: %s%n",
+      System.out.printf("  paso %d -> nodo[%d] %s  |  siguiente: %s%n",
           posicion + 1, posicion, pedido.getCodigo(), enlace);
       posicion++;
       actual = actual.getSiguiente();
@@ -156,7 +156,7 @@ public class ListaPedidos {
     return total;
   }
 
-  // Aquí se ve la diferencia con el arreglo: para llegar a la posición k hay que
+  // Aqui se ve la diferencia con el arreglo: para llegar a la posicion k hay que
   // caminar los k nodos anteriores, no existe el acceso directo productos[k].
   public Pedido obtenerPorPosicion(int posicion) {
     if (posicion < 0) {
@@ -176,12 +176,12 @@ public class ListaPedidos {
   }
 
   // ---------------------------------------------------------------
-  // BÚSQUEDA
-  // Solo puede ser lineal: la búsqueda binaria necesita saltar al elemento del
+  // BUSQUEDA
+  // Solo puede ser lineal: la busqueda binaria necesita saltar al elemento del
   // medio, y en una lista enlazada llegar al medio ya cuesta recorrer media lista.
   // ---------------------------------------------------------------
 
-  // Búsqueda lineal por código que además cuenta las comparaciones hechas.
+  // Busqueda lineal por codigo que ademas cuenta las comparaciones hechas.
   public ResultadoBusquedaPedido buscarPorCodigo(String codigo) {
     int comparaciones = 0;
     if (codigo == null) {
@@ -204,7 +204,7 @@ public class ListaPedidos {
     return new ResultadoBusquedaPedido(null, comparaciones, -1);
   }
 
-  // Búsqueda lineal por SKU: devuelve el primer pedido que pide ese producto.
+  // Busqueda lineal por SKU: devuelve el primer pedido que pide ese producto.
   public Pedido buscarPorSKU(String sku) {
     if (sku == null) {
       return null;
@@ -220,7 +220,7 @@ public class ListaPedidos {
     return null;
   }
 
-  // Cuenta cuántos pedidos ha hecho un cliente (recorrido con filtro).
+  // Cuenta cuantos pedidos ha hecho un cliente (recorrido con filtro).
   public int contarPedidosDeCliente(String cliente) {
     if (cliente == null) {
       return 0;
@@ -237,7 +237,7 @@ public class ListaPedidos {
     return total;
   }
 
-  // Comprueba si ya hay un pedido con ese código, para no repetirlos.
+  // Comprueba si ya hay un pedido con ese codigo, para no repetirlos.
   public boolean existeCodigo(String codigo) {
     if (codigo == null) {
       return false;
@@ -257,13 +257,13 @@ public class ListaPedidos {
   // ORDENAMIENTO
   // Hay dos formas de ordenar una lista enlazada:
   //   a) reenlazando nodos: se cambian las referencias, los datos no se tocan.
-  //   b) intercambiando datos: los nodos quedan donde están y se cambia el
-  //      contenido. Es más simple, pero pierde la ventaja de la lista.
-  // Aquí se usan las dos para poder compararlas.
+  //   b) intercambiando datos: los nodos quedan donde estan y se cambia el
+  //      contenido. Es mas simple, pero pierde la ventaja de la lista.
+  // Aqui se usan las dos para poder compararlas.
   // ---------------------------------------------------------------
 
   // Insertion sort REENLAZANDO NODOS: se van sacando nodos de la lista original y
-  // se insertan en su lugar dentro de una lista nueva que siempre está ordenada.
+  // se insertan en su lugar dentro de una lista nueva que siempre esta ordenada.
   // Tiempo O(n^2), espacio O(1): no se crea ni un solo nodo nuevo.
   public void ordenarPorCodigo() {
     Nodo ordenada = null;
@@ -321,8 +321,8 @@ public class ListaPedidos {
     }
   }
 
-  // Bubble sort INTERCAMBIANDO DATOS, con bandera: si una pasada no hace ningún
-  // intercambio la lista ya está ordenada y se corta.
+  // Bubble sort INTERCAMBIANDO DATOS, con bandera: si una pasada no hace ningun
+  // intercambio la lista ya esta ordenada y se corta.
   // Mejor caso O(n), promedio y peor O(n^2), espacio O(1). Es estable.
   public void ordenarPorCliente() {
     if (cabeza == null) {
@@ -368,9 +368,9 @@ public class ListaPedidos {
     }
 
     String formato = "  %-3s %-9s %-20s %-9s %9s %-10s%n";
-    String cabecera = String.format(formato, "#", "Código", "Cliente", "SKU", "Cantidad", "Prioridad");
+    String cabecera = String.format(formato, "#", "Codigo", "Cliente", "SKU", "Cantidad", "Prioridad");
     System.out.print(cabecera);
-    System.out.println("  " + "─".repeat(cabecera.length() - 3));
+    System.out.println("  " + "-".repeat(cabecera.length() - 3));
 
     int i = 1;
     Nodo actual = cabeza;
@@ -383,12 +383,12 @@ public class ListaPedidos {
     }
   }
 
-  // Dibuja los enlaces entre nodos para ver cómo está armada la lista.
+  // Dibuja los enlaces entre nodos para ver como esta armada la lista.
   public void mostrarEnlaces() {
-    System.out.print("  cabeza → ");
+    System.out.print("  cabeza -> ");
     Nodo actual = cabeza;
     while (actual != null) {
-      System.out.print("[" + actual.getDato().getCodigo() + "] → ");
+      System.out.print("[" + actual.getDato().getCodigo() + "] -> ");
       actual = actual.getSiguiente();
     }
     System.out.println("null");
